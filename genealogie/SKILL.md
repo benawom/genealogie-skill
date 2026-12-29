@@ -1,6 +1,6 @@
 ---
 name: genealogie
-description: Enquête généalogique sur une personne, un couple ou une branche. Utiliser pour remonter une filiation, croiser des arbres en ligne, lire des actes et des registres, distinguer des homonymes, rechercher des sources ou mettre à jour un arbre familial, un GEDCOM, des tableaux de preuves et un journal de recherche. For family history research, record comparison and evidence tracking.
+description: Enquête généalogique sur une personne, un couple ou une branche. Utiliser pour remonter une filiation, croiser des arbres en ligne, lire des actes et des registres, distinguer des homonymes, rechercher des sources, mettre à jour un GEDCOM ou un journal de recherche, ou générer un arbre à branches et une roue d’ascendance en HTML et PNG. For family history research, evidence tracking and ancestry charts.
 ---
 
 # Enquête généalogique
@@ -50,6 +50,15 @@ Si le projet possède déjà un schéma, réutiliser ses identifiants, colonnes 
 En cas d’écriture, ajouter les hypothèses aux pistes et relier les sources par leurs identifiants. Préserver les données antérieures. Pour les CSV, conserver l’encodage, le séparateur, les guillemets et les fins de ligne. Pour un GEDCOM, conserver les identifiants, les liens, les citations et les extensions existantes. Vérifier le résultat avant de remplacer un fichier.
 
 Si plusieurs personnes ou agents travaillent en parallèle, comparer la version de départ à la version actuelle avant d’écrire. Fusionner les ajouts compatibles, vérifier les identifiants et les références, puis relire la version enregistrée. Si deux modifications se contredisent, garder les propositions distinctes et signaler le conflit. Quand l’écriture directe est indisponible, fournir les lignes à intégrer avec les références.
+
+## Générer les deux vues d’ascendance
+
+Quand la personne demande un dessin, utiliser le générateur existant du projet s’il répond à la demande. Sinon, utiliser [scripts/arbres.py](scripts/arbres.py) avec Python 3.9 ou plus récent. La source est un dossier contenant `personnes.csv`, `liens.csv` et éventuellement `evenements.csv`, ou un GEDCOM UTF-8. Pour un autre format, préparer une copie de travail avec les identifiants d’origine et les liens parent-enfant explicitement indiqués.
+
+1. Identifier la personne de départ. Si besoin, exécuter `python3 scripts/arbres.py SOURCE --liste` depuis le dossier du skill. Remplacer SOURCE par le chemin local. En cas d’homonymie, utiliser l’identifiant confirmé.
+2. Choisir un dossier de sortie distinct pour chaque personne et exécuter `python3 scripts/arbres.py SOURCE --racine ID --sortie DOSSIER`. Ajouter `--png` pour produire aussi les images si Playwright et Chromium sont installés. Sinon, les pages HTML permettent l’export local par le bouton « Exporter en PNG ». Pour une vue complète, déplier toutes les branches avant l’export.
+3. Vérifier la racine, les parents et le nombre de générations. Les pages autonomes `arbre.html` et `roue.html` affichent les ascendants directs. La roue est limitée à dix générations. Les PNG montrent le dessin, sans les fiches interactives. Si un lien est ambigu ou cyclique, signaler le problème et demander quelle filiation représenter.
+4. Conserver les sorties localement sauf demande de partage. Les noms figurent dans les deux vues. Pour une personne vivante ou de statut inconnu, limiter les dates à l’année et omettre les lieux et métiers. Ne pas publier les fichiers familiaux avec le skill.
 
 ## Respecter les accès et la vie privée
 
