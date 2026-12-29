@@ -5,6 +5,8 @@ description: Enquête généalogique sur une personne, un couple ou une branche.
 
 # Enquête généalogique
 
+For the English version of these instructions, see [Genealogy research](references/en.md).
+
 Répondre dans la langue de la personne. Partir d’un fait documenté et traiter une génération à la fois. Pour chaque lien proposé, indiquer ce que la source dit, ce qu’on en déduit et quel document permettrait de trancher.
 
 ## Définir le point de départ

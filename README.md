@@ -1,5 +1,9 @@
 # Généalogie avec un assistant IA
 
+**Français** · [English](README.en.md)
+
+[Instructions du skill en français](genealogie/SKILL.md) · [Instructions en anglais](genealogie/references/en.md)
+
 Un skill en français pour enquêter sur une branche familiale, retrouver les sources d’un arbre en ligne, tenir un journal de recherche et dessiner son ascendance. Il suit le format [Agent Skills](https://agentskills.io/specification). La recherche fonctionne sans clé API ni service de généalogie imposé. Le générateur de dessins fonctionne localement.
 
 ## Installation
