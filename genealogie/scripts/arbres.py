@@ -4,7 +4,8 @@ import csv
 import json
 import math
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
+from functools import lru_cache
 from html import escape
 from pathlib import Path
 
@@ -24,6 +25,7 @@ FAMILY_COLOURS = ('#2563A8', '#C2413B', '#7B4FB0', '#7A5230')
 parents = defaultdict(dict)
 events = defaultdict(list)
 P = {}
+shared = set()
 
 
 def level(value):
@@ -71,13 +73,42 @@ def validate(root):
         if i in visited:
             return
         active.add(i)
-        for parent in couple(i):
-            if parent:
-                visit(parent)
+        for parent in parents[i]:
+            visit(parent)
         active.remove(i)
         visited.add(i)
 
     visit(root)
+    return visited
+
+
+def priorities(reachable):
+    """Compter les personnes distinctes accessibles par chaque lien, parent inclus."""
+    @lru_cache(maxsize=None)
+    def branch(person):
+        return {person}.union(*(branch(parent) for parent in parents[person]))
+
+    pending = []
+    for child in reachable:
+        for parent, status in parents[child].items():
+            if status != 'prouvé':
+                pending.append((len(branch(parent)), child, parent, status))
+    print('Ancêtres concernés | Enfant | Parent | Niveau')
+    for count, child, parent, status in sorted(pending, key=lambda row: (-row[0], row[1], row[2])):
+        competing = ' · filiations concurrentes' if len(parents[child]) > 2 else ''
+        print(f'{count} | {child} {full_name(child)} | {parent} {full_name(parent)} | {MEANING[status]}{competing}')
+    if not pending:
+        print('Aucun lien à vérifier dans cette ascendance.')
+
+
+def mask_private(reachable):
+    """Masquer les données avant toute sérialisation, y compris les fiches et les infobulles."""
+    for number, person in enumerate(sorted(reachable), 1):
+        P[person]['id'] = str(number)
+        if P[person]['vivant'] != 'non':
+            P[person].update(prenoms='Personne privée', nom_naissance='', metier='')
+            for kind in ('naissance', 'décès'):
+                events.pop((person, kind), None)
 
 
 def full_name(i):
@@ -150,9 +181,10 @@ def text(x, y, s, size, weight=400, fill='#4A4A46', room=W - 20, style=''):
 
 def box(n, i, level, root):
     """One short box, drawn at the origin: pliage.js moves it to its place."""
-    out = [f'<g class="box" data-h="{BOX}" data-person="{escape(i)}" data-info="info-{n}" tabindex="0" role="button">',
+    out = [f'<g class="box" data-h="{BOX}" data-person="{escape(P[i]["id"])}" data-info="info-{n}" tabindex="0" role="button">',
            f'<rect width="{W}" height="{BOX}" rx="6" fill="{"#22221F" if root else FILL[level]}" stroke="{"#22221F" if root else COLOR[level]}" stroke-dasharray="{"" if root else DASH[level]}"/>']
-    out.append(text(10, 19, full_name(i), 13, 600, '#FFFFFF' if root else '#22221F'))
+    label = full_name(i) + (' ↺' if i in shared else '')
+    out.append(text(10, 19, label, 13, 600, '#FFFFFF' if root else '#22221F'))
     out.append(text(10, 35, years(i), 11.5, fill='#E6E6E0' if root else '#4A4A46'))
     return ''.join(out) + '</g>'
 
@@ -184,9 +216,12 @@ def families(who):
 
 
 def legend(used):
-    return ''.join(
+    items = ''.join(
         f'<span><svg width="44" height="10"><path d="M2 5H42" stroke="{COLOR[lv]}" stroke-width="2.4" stroke-dasharray="{DASH[lv]}"/></svg>{MEANING[lv]}</span>'
         for lv in RANK if lv in used)
+    if shared:
+        items += '<span>↺ Ancêtre présent sur plusieurs branches</span>'
+    return items
 
 
 def page(title, body, script=''):
@@ -204,6 +239,7 @@ def page(title, body, script=''):
 def draw(who):
     title = 'Ascendance de ' + escape(full_name(who))
     place(who, 0, 'inconnu')
+    shared.update(i for i, count in Counter(person for person, _ in boxes).items() if count > 1)
     drawn = ''.join(box(n, i, lv, n == 0) for n, (i, lv) in enumerate(boxes))
     told = ''.join(details(n, i) for n, (i, _) in enumerate(boxes))
     data = json.dumps({'units': units, 'w': W, 'col': COL, 'gap': GAP, 'top': TOP, 'open': OPEN,
@@ -238,6 +274,8 @@ def cell_text(c, i, gen, inner, outer, start, end):
     """The name and years inside a slice: along the circle near the centre, along the radius further out."""
     name = P[i]['prenoms'].replace(' (père)', '')
     last = P[i]['nom_naissance'].replace('[inconnu]', '(nom inconnu)')
+    if i in shared:
+        last += ' ↺'
     mid, turn, radius_ = (start + end) / 2 % 360, math.radians(end - start), (inner + outer) / 2
     along = gen <= 4 and radius_ * turn >= 170
     if along:
@@ -357,7 +395,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path, help='Dossier de tableaux CSV ou fichier GEDCOM UTF-8')
     parser.add_argument('--racine', help='Identifiant de la personne de départ')
-    parser.add_argument('--liste', action='store_true', help='Afficher les identifiants et les noms')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--liste', action='store_true', help='Afficher les identifiants et les noms')
+    modes.add_argument('--priorites', action='store_true', help='Classer les liens à vérifier selon le nombre d’ancêtres concernés')
+    modes.add_argument('--public', action='store_true', help='Masquer les personnes vivantes ou de statut inconnu dans les dessins')
     parser.add_argument('--png', action='store_true', help='Exporter aussi les deux PNG avec Playwright et Chromium')
     parser.add_argument('--sortie', type=Path, default=Path('ascendance'), help='Dossier de destination')
     args = parser.parse_args()
@@ -370,7 +411,12 @@ def main():
         root = (args.racine or '').strip('@')
         if root not in P:
             parser.error('Indiquer une racine valide avec --racine. Utiliser --liste pour trouver son identifiant.')
-        validate(root)
+        reachable = validate(root)
+        if args.priorites:
+            priorities(reachable)
+            return
+        if args.public:
+            mask_private(reachable)
         pages = {'arbre.html': draw(root), 'roue.html': wheel(root)}
         args.sortie.mkdir(parents=True, exist_ok=True)
         for name, html in pages.items():

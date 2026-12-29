@@ -48,6 +48,10 @@ When editing, add hypotheses to the leads and link sources by ID. Preserve earli
 
 When people or agents work concurrently, compare the starting version with the current one before writing. Merge compatible additions, check IDs and references, then reread the saved version. Keep conflicting proposals separate and report the conflict. If direct editing is unavailable, supply the rows to add with their references.
 
+## Choose what to verify next
+
+For GEDCOM or CSV data, run `python3 scripts/arbres.py SOURCE --racine ID --priorites` from the skill folder. It ranks unverified links by the number of distinct people reachable through each link, including the parent. Review competing parentage claims separately. Consider record availability and proximity to the starting person. The count measures the scope of the uncertainty, not the strength of the evidence.
+
 ## Check deaths reported before a record
 
 When a record says a parent was already deceased, compare the record date with each proposed death date for that parent. Include both spouses when looking up marriage records. Compare only the date components shared by both entries. A matching year alone cannot establish the sequence. A date marked “before” gives an upper bound rather than a death date.
@@ -55,6 +59,8 @@ When a record says a parent was already deceased, compare the record date with e
 For the documented CSV tables, run `python3 scripts/verifier.py DIRECTORY` from the skill folder. The [checker](../scripts/verifier.py) matches a French note such as “Mort avant février 1828 (S1)” to an established parent-child link and a single established record from the same source and year. Review incomplete or ambiguous evidence manually. For GEDCOM or other formats, apply the same reasoning to the available records.
 
 Report both citations, dates and evidence levels. Check the transcription, spouse, residence and informants to distinguish people with the same name. Keep competing hypotheses open until resolved. Zero conflicts with zero comparisons confirms no dates.
+
+The checker also flags established links without a recognized source and births after a mother's recorded death when the dates are comparable. It checks full local paths under `actes/` or `documents/` in the `adresse` column of `sources.csv`. Review warnings before changing the data.
 
 ## Generate both ancestry views
 
@@ -64,6 +70,8 @@ Use the project's existing chart generator if it meets the request. Otherwise, u
 2. Choose a separate output folder per person and run `python3 scripts/arbres.py SOURCE --racine ID --sortie DIRECTORY`. Add `--png` to generate both images if Playwright and Chromium are installed. Otherwise, use **Exporter en PNG** on each HTML page. Use **Tout déplier** to expand all branches before exporting the full tree.
 3. Check the starting person, parents and generation count. The self-contained `arbre.html` and `roue.html` pages show direct ancestors. The wheel is limited to ten generations. PNG exports show the chart without interactive profiles. If relationships are ambiguous or cyclic, flag the problem and ask which lineage to show.
 4. Keep output local unless sharing is requested. Both views include names. For living people or people of unknown status, show only the year and omit locations and occupations. Keep family files out of the public skill repository.
+
+The ↺ symbol marks a person who appears on multiple branches under the same ID. To prepare a copy for sharing, add `--public` and use a separate output directory. The generator hides names, dates, places and occupations for living people and people of unknown status, and replaces IDs in the pages. Review the result before sharing because family relationships remain visible.
 
 ## Respect access limits and privacy
 

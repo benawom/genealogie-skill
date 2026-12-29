@@ -53,6 +53,10 @@ En cas d’écriture, ajouter les hypothèses aux pistes et relier les sources p
 
 Si plusieurs personnes ou agents travaillent en parallèle, comparer la version de départ à la version actuelle avant d’écrire. Fusionner les ajouts compatibles, vérifier les identifiants et les références, puis relire la version enregistrée. Si deux modifications se contredisent, garder les propositions distinctes et signaler le conflit. Quand l’écriture directe est indisponible, fournir les lignes à intégrer avec les références.
 
+## Choisir les prochaines vérifications
+
+Pour un GEDCOM ou des tableaux CSV, exécuter `python3 scripts/arbres.py SOURCE --racine ID --priorites` depuis le dossier du skill. Le classement compte les personnes distinctes accessibles par chaque lien non établi, parent inclus. En cas de filiations concurrentes, examiner les hypothèses séparément. Évaluer aussi la disponibilité des actes et la proximité de la personne de départ. Le nombre de personnes concernées mesure l’enjeu, pas la fiabilité du lien.
+
 ## Vérifier les décès antérieurs à un acte
 
 Quand un acte indique qu’un parent est déjà décédé, comparer sa date à chaque décès proposé pour ce parent. Inclure les deux époux dans la recherche des actes de mariage. Comparer seulement la précision commune. Une année identique ne suffit pas à établir l’ordre des événements. Une date marquée « avant » est une borne, pas une date de décès.
@@ -60,6 +64,8 @@ Quand un acte indique qu’un parent est déjà décédé, comparer sa date à c
 Pour les tableaux CSV documentés, lancer `python3 scripts/verifier.py DOSSIER` depuis le dossier du skill. Le [contrôle](scripts/verifier.py) rapproche une note telle que « Mort avant février 1828 (S1) » du lien de parenté prouvé et de l’unique acte prouvé de la même source et année. Si les données sont incomplètes ou ambiguës, examiner les actes manuellement. Pour un GEDCOM ou un autre format, appliquer le même raisonnement aux documents disponibles.
 
 Signaler les deux références, les dates et le degré de certitude. Vérifier la transcription, le conjoint, le domicile et les déclarants pour départager les homonymes. Conserver les hypothèses dans les pistes jusqu’à résolution. Une absence de conflit avec zéro comparaison ne valide aucune date.
+
+Le vérificateur signale aussi les liens prouvés sans source reconnue et les naissances postérieures au décès enregistré de la mère quand les dates sont comparables. Il contrôle les chemins complets de pièces sous `actes/` ou `documents/` dans la colonne `adresse` de `sources.csv`. Vérifier ces alertes avant de corriger les données.
 
 ## Générer les deux vues d’ascendance
 
@@ -69,6 +75,8 @@ Quand la personne demande un dessin, utiliser le générateur existant du projet
 2. Choisir un dossier de sortie distinct pour chaque personne et exécuter `python3 scripts/arbres.py SOURCE --racine ID --sortie DOSSIER`. Ajouter `--png` pour produire aussi les images si Playwright et Chromium sont installés. Sinon, les pages HTML permettent l’export local par le bouton « Exporter en PNG ». Pour une vue complète, déplier toutes les branches avant l’export.
 3. Vérifier la racine, les parents et le nombre de générations. Les pages autonomes `arbre.html` et `roue.html` affichent les ascendants directs. La roue est limitée à dix générations. Les PNG montrent le dessin, sans les fiches interactives. Si un lien est ambigu ou cyclique, signaler le problème et demander quelle filiation représenter.
 4. Conserver les sorties localement sauf demande de partage. Les noms figurent dans les deux vues. Pour une personne vivante ou de statut inconnu, limiter les dates à l’année et omettre les lieux et métiers. Ne pas publier les fichiers familiaux avec le skill.
+
+Le symbole ↺ indique une même personne présente sur plusieurs branches sous le même identifiant. Pour préparer une copie à partager, ajouter `--public` et choisir un dossier distinct. Le générateur masque les noms, dates, lieux et métiers des personnes vivantes ou de statut inconnu et remplace les identifiants dans les pages. Relire le résultat avant tout partage, car les liens familiaux restent visibles.
 
 ## Respecter les accès et la vie privée
 

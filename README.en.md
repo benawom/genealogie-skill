@@ -29,7 +29,15 @@ To compare family trees, provide links to the profiles and the last fact you hav
 
 Access to websites and folders depends on the tools available to your assistant. You can also supply extracts or copies of records. Keep family data in a private folder outside this public repository.
 
-## Checking death dates
+## Choosing the next record to find
+
+```sh
+python3 genealogie/scripts/arbres.py ~/Family/tree.ged --racine I1 --priorites
+```
+
+The report ranks unverified links by the number of people who depend on them in the ancestry, including the parent. Each person counts once per link, even when they appear on several branches. Competing claims remain separate. The report also works with a CSV folder. In a GEDCOM without evidence levels, every link needs review. The count measures the impact of a check, not the likelihood of a relationship.
+
+## Checking dates and sources
 
 The [checker](genealogie/scripts/verifier.py) reads CSV tables without changing them. From the downloaded repository's root, use Python 3.9 or later and pass the CSV folder.
 
@@ -40,6 +48,10 @@ python3 genealogie/scripts/verifier.py ~/Family/tables
 In addition to the columns listed below, include `note` in `personnes.csv`, `source` and `niveau` in both `liens.csv` and `evenements.csv`, and a `sources.csv` file with an `id` column. For a marriage, put the second spouse's ID in `avec`. Use dates in `YYYY`, `YYYY-MM` or `YYYY-MM-DD` format.
 
 Fictional example. The French note “Mort avant février 1828 (S1)” means “Died before February 1828 (S1).” If the parent-child link and a marriage record dated February 3, 1828 are both marked `prouvé` and cite `S1`, a proposed death in 1832 triggers a warning. A date given only as 1828 is still compatible. The checker skips upper bounds marked `avant` and citations that do not identify a unique record. It reports the number of comparisons and conflicts in French. Zero comparisons means no matching evidence was found.
+
+The script also flags links marked `prouvé` with an unknown or empty source and births after a mother's recorded death when the dates are comparable and unqualified. For the latter check, set the mother's `sexe` to `F`. Review the records before making corrections.
+
+If `sources.csv` has an `adresse` column, the script checks complete paths starting with `actes/` or `documents/` relative to the parent directory of the CSV folder. For example, `actes/marriage.jpg` points to `~/Family/actes/marriage.jpg` for tables in `~/Family/tables`. To list several files, provide each complete path and separate them with “et”. The script does not open URLs.
 
 ## Drawing ancestry charts
 
@@ -66,6 +78,8 @@ python3 -m pip install playwright
 python3 -m playwright install chromium
 ```
 
+The ↺ symbol marks an ancestor who appears on multiple branches under the same ID. To prepare a copy for sharing, add `--public` and choose a separate output folder. This option replaces IDs in the pages and hides names, dates, places and occupations for living people and people of unknown status. Family relationships and deceased people remain visible. Review the output before sharing it.
+
 ## CSV input
 
 Use UTF-8, a semicolon delimiter and the exact filenames and column names below. Extra columns are accepted.
@@ -77,3 +91,12 @@ Use UTF-8, a semicolon delimiter and the exact filenames and column names below.
 | `evenements.csv` (optional) | `personne` (person ID), `type` (`naissance` for birth or `décès` for death), `date` | `lieu` (place), `niveau` (evidence level), `precision` (date qualifier) |
 
 The charts show one person's direct ancestors. They exclude relationships marked `écarté`. GEDCOM imports use individual and family records without assigning an evidence level. If competing parentage claims exist, prepare a working copy containing the relationships you want to display. The output includes names even when dates for living people are limited to the year.
+
+## Sources of inspiration
+
+These features were written for this skill and inspired by the following projects.
+
+- Ranking links by the number of affected ancestors. [Matt Prusak, autoresearch-genealogy](https://github.com/mattprusak/autoresearch-genealogy/blob/main/README.md)
+- Checking mother-child chronology and citations for established links, and masking living people. [Romain Sanges, genealogie](https://github.com/RSanges/genealogie/blob/main/scripts/arbre.py)
+- Finding missing local documents cited in the records. [Romain Delfosse, sosa-nostra](https://github.com/rdelfosse/sosa-nostra/blob/main/verifier-arbre.py)
+- Marking shared ancestors across chart branches. [Victor Kuznetsov, genealogy-research-skill](https://github.com/wiltodelta/genealogy-research-skill/blob/main/README.md)
