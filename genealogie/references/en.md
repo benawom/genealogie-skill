@@ -48,6 +48,14 @@ When editing, add hypotheses to the leads and link sources by ID. Preserve earli
 
 When people or agents work concurrently, compare the starting version with the current one before writing. Merge compatible additions, check IDs and references, then reread the saved version. Keep conflicting proposals separate and report the conflict. If direct editing is unavailable, supply the rows to add with their references.
 
+## Check deaths reported before a record
+
+When a record says a parent was already deceased, compare the record date with each proposed death date for that parent. Include both spouses when looking up marriage records. Compare only the date components shared by both entries. A matching year alone cannot establish the sequence. A date marked “before” gives an upper bound rather than a death date.
+
+For the documented CSV tables, run `python3 scripts/verifier.py DIRECTORY` from the skill folder. The [checker](../scripts/verifier.py) matches a French note such as “Mort avant février 1828 (S1)” to an established parent-child link and a single established record from the same source and year. Review incomplete or ambiguous evidence manually. For GEDCOM or other formats, apply the same reasoning to the available records.
+
+Report both citations, dates and evidence levels. Check the transcription, spouse, residence and informants to distinguish people with the same name. Keep competing hypotheses open until resolved. Zero conflicts with zero comparisons confirms no dates.
+
 ## Generate both ancestry views
 
 Use the project's existing chart generator if it meets the request. Otherwise, use [scripts/arbres.py](../scripts/arbres.py) with Python 3.9 or later. The input is a folder containing `personnes.csv`, `liens.csv` and optionally `evenements.csv`, or a UTF-8 GEDCOM file. For other formats, prepare a working copy using original IDs and explicit parent-child links.

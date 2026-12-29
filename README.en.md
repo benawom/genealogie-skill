@@ -29,6 +29,18 @@ To compare family trees, provide links to the profiles and the last fact you hav
 
 Access to websites and folders depends on the tools available to your assistant. You can also supply extracts or copies of records. Keep family data in a private folder outside this public repository.
 
+## Checking death dates
+
+The [checker](genealogie/scripts/verifier.py) reads CSV tables without changing them. From the downloaded repository's root, use Python 3.9 or later and pass the CSV folder.
+
+```sh
+python3 genealogie/scripts/verifier.py ~/Family/tables
+```
+
+In addition to the columns listed below, include `note` in `personnes.csv`, `source` and `niveau` in both `liens.csv` and `evenements.csv`, and a `sources.csv` file with an `id` column. For a marriage, put the second spouse's ID in `avec`. Use dates in `YYYY`, `YYYY-MM` or `YYYY-MM-DD` format.
+
+Fictional example. The French note “Mort avant février 1828 (S1)” means “Died before February 1828 (S1).” If the parent-child link and a marriage record dated February 3, 1828 are both marked `prouvé` and cite `S1`, a proposed death in 1832 triggers a warning. A date given only as 1828 is still compatible. The checker skips upper bounds marked `avant` and citations that do not identify a unique record. It reports the number of comparisons and conflicts in French. Zero comparisons means no matching evidence was found.
+
 ## Drawing ancestry charts
 
 > Generate a branching family tree and an ancestry wheel for person I1 from my GEDCOM file. Save both views as HTML and PNG in a new private folder.

@@ -29,6 +29,18 @@ Pour croiser des arbres, donnez les liens des fiches et le dernier fait établi.
 
 L’accès aux sites et aux dossiers dépend des outils disponibles dans votre assistant. Vous pouvez aussi fournir des extraits ou des copies d’actes. Gardez vos données familiales dans un dossier privé distinct de ce dépôt public.
 
+## Vérifier les dates de décès
+
+Le [vérificateur](genealogie/scripts/verifier.py) lit les tableaux sans les modifier. Depuis la racine du dépôt téléchargé, avec Python 3.9 ou plus récent, indiquez le dossier des CSV.
+
+```sh
+python3 genealogie/scripts/verifier.py ~/Famille/tables
+```
+
+En plus des colonnes décrites ci-dessous, ajoutez `note` dans `personnes.csv`, `source` et `niveau` dans `liens.csv` et `evenements.csv`, et un fichier `sources.csv` avec la colonne `id`. Pour un mariage, indiquez le second époux dans `avec`. Utilisez les dates `AAAA`, `AAAA-MM` ou `AAAA-MM-JJ`.
+
+Exemple fictif. La note « Mort avant février 1828 (S1) » correspond à un mariage du 3 février 1828. Si le lien parent-enfant et cet acte sont marqués `prouvé` avec la référence `S1`, un décès proposé en 1832 déclenche un signalement. Une date limitée à 1828 reste compatible. Le script ignore les bornes `avant` et les références qui ne permettent pas d’identifier un acte unique. Il affiche le nombre de comparaisons et les conflits à examiner. Zéro comparaison signifie qu’aucun rapprochement n’a été possible.
+
 ## Dessiner son ascendance
 
 > Génère l’arbre à branches et la roue d’ascendance de la personne I1 à partir de mon GEDCOM. Enregistre les deux vues en HTML et en PNG dans un nouveau dossier privé.

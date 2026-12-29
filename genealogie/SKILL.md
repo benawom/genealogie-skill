@@ -53,6 +53,14 @@ En cas d’écriture, ajouter les hypothèses aux pistes et relier les sources p
 
 Si plusieurs personnes ou agents travaillent en parallèle, comparer la version de départ à la version actuelle avant d’écrire. Fusionner les ajouts compatibles, vérifier les identifiants et les références, puis relire la version enregistrée. Si deux modifications se contredisent, garder les propositions distinctes et signaler le conflit. Quand l’écriture directe est indisponible, fournir les lignes à intégrer avec les références.
 
+## Vérifier les décès antérieurs à un acte
+
+Quand un acte indique qu’un parent est déjà décédé, comparer sa date à chaque décès proposé pour ce parent. Inclure les deux époux dans la recherche des actes de mariage. Comparer seulement la précision commune. Une année identique ne suffit pas à établir l’ordre des événements. Une date marquée « avant » est une borne, pas une date de décès.
+
+Pour les tableaux CSV documentés, lancer `python3 scripts/verifier.py DOSSIER` depuis le dossier du skill. Le [contrôle](scripts/verifier.py) rapproche une note telle que « Mort avant février 1828 (S1) » du lien de parenté prouvé et de l’unique acte prouvé de la même source et année. Si les données sont incomplètes ou ambiguës, examiner les actes manuellement. Pour un GEDCOM ou un autre format, appliquer le même raisonnement aux documents disponibles.
+
+Signaler les deux références, les dates et le degré de certitude. Vérifier la transcription, le conjoint, le domicile et les déclarants pour départager les homonymes. Conserver les hypothèses dans les pistes jusqu’à résolution. Une absence de conflit avec zéro comparaison ne valide aucune date.
+
 ## Générer les deux vues d’ascendance
 
 Quand la personne demande un dessin, utiliser le générateur existant du projet s’il répond à la demande. Sinon, utiliser [scripts/arbres.py](scripts/arbres.py) avec Python 3.9 ou plus récent. La source est un dossier contenant `personnes.csv`, `liens.csv` et éventuellement `evenements.csv`, ou un GEDCOM UTF-8. Pour un autre format, préparer une copie de travail avec les identifiants d’origine et les liens parent-enfant explicitement indiqués.
